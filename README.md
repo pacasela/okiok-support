@@ -142,6 +142,65 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3021/api
 
 ## Настройка Android
 
+### Своё имя пакета
+
+`applicationId` (Android package) должен быть уникальным в RuStore и Google
+Play. Имя Dart-пакета в `pubspec.yaml` на это не влияет.
+
+1. `android/app/build.gradle.kts`:
+
+```kotlin
+android {
+    namespace = "ru.example.support"
+    defaultConfig {
+        applicationId = "ru.example.support"
+    }
+}
+```
+
+2. Переименуйте `MainActivity.kt` под новый пакет:
+
+```
+android/app/src/main/kotlin/ru/example/support/MainActivity.kt
+```
+
+```kotlin
+package ru.example.support
+```
+
+Каталог должен совпадать с `namespace`, иначе `.MainActivity` из манифеста
+не найдётся.
+
+3. В `AndroidManifest.xml` замените action кастомного intent-фильтра:
+
+```xml
+<action android:name="ru.example.support.OPEN" />
+```
+
+и при необходимости `android:label`.
+
+4. Синхронно переименуйте MethodChannel push-а:
+   `lib/core/push/push_service.dart` и `MainActivity.kt`:
+   `ru.okiok.okiok_support/push` → `ru.example.support/push`.
+
+5. Создайте новый keystore и `android/key.properties` (см. ниже): у нового
+   пакета будет новый отпечаток подписи.
+
+6. Создайте новый push-проект RuStore под новый пакет и отпечаток, впишите
+   project id в `android/gradle.properties` и сервисный токен в `server/.env`
+   вашей CMS.
+
+7. Пересоберите:
+
+```bash
+flutter clean
+flutter pub get
+flutter build apk --release --dart-define=API_BASE_URL=https://your-cms.example/api
+```
+
+Старое приложение на устройстве останется отдельным: Android считает разные
+`applicationId` разными приложениями.
+
 ### Подпись приложения
 
 1. Создайте keystore:
@@ -275,7 +334,14 @@ flutter_secure_storage, web_socket_channel, flutter_rustore_push.
 
 ---
 
+## Лицензия
+
+MIT (см. `LICENSE`). Код можно свободно использовать, изменять и распространять,
+в том числе в коммерческих проектах, без оплаты. Единственное условие —
+сохранить текст лицензии и уведомление об авторских правах.
+
+---
+
 ## Оставшиеся задачи
 
 - Финальная проверка фонового push на реальном устройстве.
-- Лицензия для переиспользования кода не определена.
