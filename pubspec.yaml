@@ -1,0 +1,48 @@
+name: okiok_support
+description: "OkiOk Support — мобильное рабочее место службы поддержки и администраторов OkiOk."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  web_socket_channel: ^3.0.3
+  go_router: ^18.2.1
+  intl: ^0.20.3
+  cached_network_image: ^4.1.2
+  shared_preferences: ^2.5.6
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
+  url_launcher: ^6.3.3
+  flutter_local_notifications: ^23.2.0
+  flutter_rustore_push: ^7.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/app_icon.png
+
+# Android launcher icons generated from the OkiOk Support artwork:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#0B4FB3"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  adaptive_icon_foreground_inset: 22
+  min_sdk_android: 24
