@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'api_client.dart';
 
 /// API base URL. Override at build time:
-///   flutter build apk --dart-define=API_BASE_URL=https://okiok.ru/api
+///   flutter build apk --dart-define=API_BASE_URL=https://your-cms.example/api
 const String kDefaultApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://okiok.ru/api',
+  defaultValue: 'https://your-cms.example/api',
 );
 
 final apiBaseUrlProvider = Provider<String>((ref) => kDefaultApiBaseUrl);

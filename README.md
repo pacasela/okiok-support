@@ -97,8 +97,8 @@ flutter run --dart-define=API_BASE_URL=https://your-cms.example/api
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3021/api
 ```
 
-`API_BASE_URL` можно не указывать: по умолчанию используется
-`https://okiok.ru/api`.
+Для реального сервера `API_BASE_URL` передаётся при сборке или запуске.
+Значение по умолчанию в коде — заглушка `https://your-cms.example/api`.
 
 ### Подключение к своему backend
 

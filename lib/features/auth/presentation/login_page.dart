@@ -97,7 +97,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             autofillHints: const [AutofillHints.username],
                             decoration: const InputDecoration(
                               labelText: 'Email',
-                              hintText: 'name@okiok.ru',
+                              hintText: 'name@example.com',
                               prefixIcon: Icon(Icons.alternate_email_rounded),
                             ),
                             validator: (value) {

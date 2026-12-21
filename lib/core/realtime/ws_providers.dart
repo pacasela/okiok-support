@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_providers.dart';
 import 'ws_client.dart';
 
-/// `https://okiok.ru/api` → `wss://okiok.ru/ws`
+/// `https://your-cms.example/api` → `wss://your-cms.example/ws`
 final wsUrlProvider = Provider<String>((ref) {
   final base = Uri.parse(ref.watch(apiBaseUrlProvider));
   return base
