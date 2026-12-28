@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 /// Foreground notification display for realtime events received over the
@@ -11,16 +13,48 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+  final StreamController<String> _payloads = StreamController<String>.broadcast();
   bool _ready = false;
+  String? _initialPayload;
 
   static const _channelId = 'okiok_support';
+
+  /// Payload-ссылки нажатых локальных уведомлений (пока приложение открыто).
+  Stream<String> get payloads => _payloads.stream;
+
+  /// Payload уведомления, по которому приложение было запущено (холодный старт).
+  /// Забирается один раз при подписке в AppShell.
+  String? takeInitialPayload() {
+    final value = _initialPayload;
+    _initialPayload = null;
+    return value;
+  }
 
   Future<void> init() async {
     if (_ready) return;
     try {
       const android = AndroidInitializationSettings('ic_stat_okiok');
       const settings = InitializationSettings(android: android);
-      await _plugin.initialize(settings: settings);
+      await _plugin.initialize(
+        settings: settings,
+        onDidReceiveNotificationResponse: (response) {
+          final payload = response.payload;
+          if (payload != null && payload.isNotEmpty) {
+            _payloads.add(payload);
+          }
+        },
+      );
+      try {
+        final launch = await _plugin.getNotificationAppLaunchDetails();
+        if (launch?.didNotificationLaunchApp == true) {
+          final payload = launch?.notificationResponse?.payload;
+          if (payload != null && payload.isNotEmpty) {
+            _initialPayload = payload;
+          }
+        }
+      } catch (_) {
+        // Сведения о холодном запуске недоступны — не критично.
+      }
       await _plugin
           .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>()

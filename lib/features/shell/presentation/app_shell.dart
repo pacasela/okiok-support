@@ -8,6 +8,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/notifications/notification_prefs.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/push/push_providers.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/realtime/ws_providers.dart';
 import '../../../core/theme/tokens.dart';
 
@@ -22,6 +23,7 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   StreamSubscription<String>? _pushRoutes;
+  StreamSubscription<String>? _notificationTaps;
 
   @override
   void initState() {
@@ -29,15 +31,27 @@ class _AppShellState extends ConsumerState<AppShell> {
     _pushRoutes = ref.read(pushServiceProvider).routes.listen((route) {
       if (mounted) context.push(route);
     });
+    // Нажатие на локальное уведомление (WebSocket-событие): payload — веб-ссылка
+    // (`/support/tickets/:id` и т.п.), переводим её в маршрут приложения.
+    _notificationTaps = NotificationService.instance.payloads.listen((payload) {
+      final route = resolvePushRoute(payload, '');
+      if (route != null && mounted) context.push(route);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authed = ref.read(authControllerProvider).value != null;
       ref.read(pushServiceProvider).init(authed: authed);
+      final initialPayload = NotificationService.instance.takeInitialPayload();
+      if (initialPayload != null && mounted) {
+        final route = resolvePushRoute(initialPayload, '');
+        if (route != null) context.push(route);
+      }
     });
   }
 
   @override
   void dispose() {
     _pushRoutes?.cancel();
+    _notificationTaps?.cancel();
     super.dispose();
   }
 

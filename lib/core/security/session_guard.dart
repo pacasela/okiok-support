@@ -7,8 +7,10 @@ import '../auth/auth_controller.dart';
 import '../widgets/oki_feedback.dart';
 
 /// Ends the staff session after a period of inactivity (30 minutes by
-/// default), as required for internal support tools. The timer only runs
-/// while the app is in the foreground and the user is signed in.
+/// default), as required for internal support tools. Inactivity is measured by
+/// wall-clock time, so time spent with the app in the background also counts:
+/// returning after hours requires signing in again instead of restarting the
+/// countdown.
 class IdleSessionGuard extends ConsumerStatefulWidget {
   const IdleSessionGuard({
     super.key,
@@ -27,12 +29,13 @@ class _IdleSessionGuardState extends ConsumerState<IdleSessionGuard>
     with WidgetsBindingObserver {
   Timer? _timer;
   bool _loggingOut = false;
+  DateTime _lastActivity = DateTime.now();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _reset();
+    _markActivity();
   }
 
   @override
@@ -45,17 +48,30 @@ class _IdleSessionGuardState extends ConsumerState<IdleSessionGuard>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _reset();
+      // Свернутое время тоже считается неактивностью.
+      _schedule();
     } else {
       _timer?.cancel();
     }
   }
 
-  void _reset() {
+  void _markActivity() {
+    _lastActivity = DateTime.now();
+    _schedule();
+  }
+
+  void _schedule() {
     _timer?.cancel();
+    if (!mounted) return;
     final signedIn = ref.read(authControllerProvider).value != null;
     if (!signedIn) return;
-    _timer = Timer(widget.timeout, _expire);
+    final elapsed = DateTime.now().difference(_lastActivity);
+    final remaining = widget.timeout - elapsed;
+    if (remaining <= Duration.zero) {
+      unawaited(_expire());
+      return;
+    }
+    _timer = Timer(remaining, _expire);
   }
 
   Future<void> _expire() async {
@@ -78,14 +94,14 @@ class _IdleSessionGuardState extends ConsumerState<IdleSessionGuard>
     // Keep the inactivity timer in sync with sign-in/sign-out.
     ref.listen(authControllerProvider, (previous, next) {
       if (next.value != null) {
-        _reset();
+        _markActivity();
       } else {
         _timer?.cancel();
       }
     });
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _reset(),
+      onPointerDown: (_) => _markActivity(),
       child: widget.child,
     );
   }
